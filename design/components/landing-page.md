@@ -71,12 +71,14 @@ and installing the server from npm is only for wiring up another editor.
 Rejected: a card for each editor. They'd all link to the same docs.
 
 Components are the libraries the tools are built from: `browser`,
-`json-pointer`, `json-schema-errors`, `json-schema-formats`, `pact`, `uri`,
-`uri-template`, and later `json` and others. `json-schema-errors` is used
-next to any validator, not only ours, so it stands alone like the rest.
-Rejected: `json-schema-errors` in "In your code". The group had two cards,
-and the single cards beside it stretched to their height. Pact
-has nothing to do with JSON Schema, and fits here because each component
+`json-pointer`, `json-schema-errors`, `json-schema-formats`, `openapi`,
+`pact`, `uri`, `uri-template`, and later `json` and others.
+`json-schema-errors` is used next to any validator, not only ours, so it
+stands alone like the rest. `openapi` adds to the JSON Schema library, like
+`json-schema-formats`. Rejected: `json-schema-errors` or `openapi` in "In
+your code". With two cards, the single cards beside the group stretched to
+its height, and the topic needed a front page of its own. Pact has
+nothing to do with JSON Schema, and fits here because each component
 stands alone. Browser is one.
 
 There will be a dozen or more, so Components has one card,
