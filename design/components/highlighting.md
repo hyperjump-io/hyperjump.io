@@ -167,6 +167,19 @@ output, and showed text the linter never prints; and marking them with ⚠
 and ✖, like the CLI does, since the code font doesn't have them, so each
 system drew them with a font of its own, and they came out squished.
 
+An instance rule's example is a `json schema` block and a `json instance`
+block after it, under the same heading. The schema is highlighted but not
+linted. The instance is compiled against it, validated and annotated with
+`jsonSchemaValidate`'s `evaluated` option, and linted with the rule, as
+`json-schema`'s `rule-pages.test.js` does. An instance isn't a schema, so
+its properties aren't highlighted.
+
+A block's messages and its schema are found in the page's source by the
+block's number on the page (Expressive Code's `groupIndex`), not by its
+code. A page can have the same code twice, like an instance that's
+reported against one schema and not against another. If the block with
+that number doesn't have the rendered code, the build fails.
+
 If the rule's messages for an example aren't the ones the page lists after
 it, the build fails. The rule pages were generated once from the rules'
 tests, and this keeps them from drifting apart. It was a warning until

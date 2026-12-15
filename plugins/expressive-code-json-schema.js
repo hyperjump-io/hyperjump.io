@@ -44,6 +44,11 @@
 // by the rule's severity in `recommended`, which the page says, with the
 // message as its title. If the messages aren't the ones the page lists after
 // the block, it's an error, so the page and the rule don't drift apart.
+//
+// An instance rule's example is two blocks: ```json schema```, a schema that
+// isn't linted, and after it ```json instance```, which is linted as an
+// instance of it: validated, annotated, and then linted. An instance isn't a
+// schema, so its properties aren't highlighted.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -90,12 +95,22 @@ export default function pluginJsonSchema() {
 }
 
 async function highlightJson(codeBlock) {
+  const page = codeBlock.parentDocument?.sourceFilePath;
+  const kind = blockKind(codeBlock);
+  if (kind === "instance") {
+    const rule = page && lintRule(page);
+    if (rule) {
+      await lintInstance(codeBlock, page, rule);
+    }
+    return;
+  }
+
   const dialectUri = codeBlock.metaOptions.getString("dialect");
   if (!dialectUri && !codeBlock.code.includes("\"$schema\"")) {
     return;
   }
-  const page = codeBlock.parentDocument?.sourceFilePath;
-  const rule = page && lintRule(page);
+  // An instance's schema isn't linted
+  const rule = kind === "schema" ? undefined : page && lintRule(page);
   const resolved = await resolve(codeBlock.code, dialectUri, rule);
   if (!resolved) {
     return;
@@ -178,6 +193,33 @@ function lintRule(page) {
   return /\/json-schema\/linting\/rules\/(?!index\.md$)([^/]+)\.md$/.exec(page)?.[1];
 }
 
+// `schema` or `instance` from a block's fence, like ```json instance```
+function blockKind(codeBlock) {
+  const words = codeBlock.meta.split(/\s+/);
+  return words.includes("instance") ? "instance" : words.includes("schema") ? "schema" : undefined;
+}
+
+// Lints an instance block with a rule, against the schema block before it
+// in its example, and underlines what each message is about
+async function lintInstance(codeBlock, page, rule) {
+  const block = pageBlock(page, codeBlock);
+  const schema = block.schema;
+  if (schema === undefined) {
+    throw Error(`An instance example of '${rule}' has no \`json schema\` block before it`);
+  }
+  const lib = await library();
+  if (!lib) return;
+  const { config, compile, jsonSchemaValidate, rejsonParse, unified, VFile, lintRules } = lib;
+  const compiled = await compile(config, JSON.parse(schema));
+  const processor = unified()
+    .use(rejsonParse, { url: "https://example.com/instance.json" })
+    .use(jsonSchemaValidate, { compiled, evaluated: true })
+    .use(await lintRules(rule));
+  const file = new VFile(codeBlock.code);
+  await processor.run(processor.parse(file), file);
+  underlineLintMessages(codeBlock, page, rule, file.messages.filter((message) => message.ruleId === rule));
+}
+
 // Underlines what each of the rule's messages is about, and throws if they
 // aren't the messages the page lists after the block.
 function underlineLintMessages(codeBlock, page, rule, messages) {
@@ -190,16 +232,12 @@ function underlineLintMessages(codeBlock, page, rule, messages) {
   }
 
   const actual = messages.map((message) => message.reason).sort();
-  const expected = pageMessages(page, codeBlock.code).sort();
+  const expected = [...pageBlock(page, codeBlock).messages].sort();
   if (JSON.stringify(actual) !== JSON.stringify(expected)) {
     throw Error(`'${rule}' doesn't report what its page says for an example.
   The page: ${JSON.stringify(expected)}
   The rule: ${JSON.stringify(actual)}`);
   }
-}
-
-function escapeRegExp(text) {
-  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
 const pageSources = new Map();
@@ -215,17 +253,58 @@ function pageSeverity(page) {
   return /In `recommended`, as an error/.test(pageSource(page)) ? "error" : "warn";
 }
 
-// The messages a page lists in the blockquote after a block, one per line.
-// The block's fence can have options after `json`.
-function pageMessages(page, code) {
-  const source = pageSource(page);
-  const block = new RegExp(`^\`\`\`json[^\\n]*\\n${escapeRegExp(code)}\\n\`\`\`\\n`, "m").exec(source);
-  if (!block) {
-    return [];
+// A code block's fence on its page: its code, the messages the page lists
+// in the blockquote after it, one per line, and for an instance, the code
+// of the `json schema` block before it under the same heading. Expressive
+// Code numbers a page's code blocks in order (`groupIndex`), so two blocks
+// with the same code are told apart.
+function pageBlock(page, codeBlock) {
+  const index = codeBlock.parentDocument?.positionInDocument?.groupIndex;
+  const block = index === undefined ? undefined : pageBlocks(page)[index];
+  if (block?.code !== codeBlock.code) {
+    throw Error(`Code block ${index} of '${page}' isn't the one rendered`);
   }
-  const after = source.slice(block.index + block[0].length);
-  const quote = /^\n*((?:> .*\n?|>\n?)+)/.exec(after)?.[1] ?? "";
-  return quote.split("\n").filter((line) => line.startsWith("> ")).map((line) => line.slice(2));
+  return block;
+}
+
+const pageBlockLists = new Map();
+function pageBlocks(page) {
+  if (!pageBlockLists.has(page)) {
+    const lines = pageSource(page).split("\n");
+    const blocks = [];
+    let schema;
+    for (let index = 0; index < lines.length; index++) {
+      const line = lines[index];
+      if (line.startsWith("#")) {
+        schema = undefined;
+      }
+      const fence = /^(`{3,})(.*)$/.exec(line);
+      if (!fence) {
+        continue;
+      }
+      const code = [];
+      for (index++; index < lines.length && lines[index] !== fence[1]; index++) {
+        code.push(lines[index]);
+      }
+      let next = index + 1;
+      while (lines[next] === "") {
+        next++;
+      }
+      const messages = [];
+      for (; lines[next]?.startsWith(">"); next++) {
+        if (lines[next].startsWith("> ")) {
+          messages.push(lines[next].slice(2));
+        }
+      }
+      const words = fence[2].trim().split(/\s+/);
+      blocks.push({ code: code.join("\n"), messages, schema: words.includes("instance") ? schema : undefined });
+      if (words[0] === "json" && words.includes("schema")) {
+        schema = code.join("\n");
+      }
+    }
+    pageBlockLists.set(page, blocks);
+  }
+  return pageBlockLists.get(page);
 }
 
 // A node can span lines, so each line it's on gets its own annotation,
@@ -338,7 +417,7 @@ function library() {
     const source = sources.find(({ repo }) => repo === "json-schema");
     if (!hasDocs(source)) return undefined;
     const dir = repoDir(source);
-    const { jsonSchemaConfig, jsonSchemaResolve } = await importExport(dir, ".");
+    const { jsonSchemaConfig, jsonSchemaResolve, compile, jsonSchemaValidate } = await importExport(dir, ".");
     const dialects = {
       "./v1": "v1Dialect",
       "./draft-04": "draft04Dialect",
@@ -358,7 +437,7 @@ function library() {
     const { VFile } = await importExport(join(dir, "node_modules/vfile"), ".");
     const { Hyperjump, rejsonParse, fromJref } = await importExport(join(dir, "node_modules/@hyperjump/browser"), ".");
     const lintRules = async (rule) => (await importExport(dir, `./lint/rules/${rule}`)).default;
-    return { config, Hyperjump, jsonSchemaResolve, rejsonParse, fromJref, unified, VFile, lintRules };
+    return { config, Hyperjump, jsonSchemaResolve, compile, jsonSchemaValidate, rejsonParse, fromJref, unified, VFile, lintRules };
   })();
   return loading;
 }
