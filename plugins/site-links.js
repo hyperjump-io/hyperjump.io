@@ -4,7 +4,7 @@
 // page, this repo's too, a link into a repo whose docs are coming soon goes
 // to its placeholder front page, the only page it has.
 import { fileURLToPath } from "node:url";
-import { posix } from "node:path";
+import { posix, sep } from "node:path";
 import { defineMdastPlugin } from "satteri";
 import { sources, hasDocs } from "../sources.js";
 
@@ -13,7 +13,7 @@ const github = /^https:\/\/github\.com\/hyperjump-io\/([^/]+)\/blob\/[^/]+\/webs
 
 export default function siteLinks({ fileURL }) {
   if (!fileURL) return null;
-  const path = fileURLToPath(fileURL);
+  const path = fileURLToPath(fileURL).split(sep).join("/");
   const page = path.slice(path.indexOf(docsRoot) + docsRoot.length);
   const source = sources.find(({ repo }) => page.startsWith(`${repo}/`));
 

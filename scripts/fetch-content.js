@@ -8,7 +8,7 @@
 import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, rmSync } from "node:fs";
 import { cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
-import { join, dirname, relative } from "node:path";
+import { join, dirname, relative, sep } from "node:path";
 import { sources, localRepos, repoUrl, repoDir, websiteDir, hasDocs } from "../sources.js";
 
 const out = "src/content/docs";
@@ -57,10 +57,11 @@ for (const source of sources) {
   for (const file of await readdir(dir, { recursive: true, withFileTypes: true })) {
     if (!file.isFile()) continue;
     const from = join(file.parentPath, file.name);
-    const to = join(out, source.repo, relative(dir, from).replace(/(^|\/)README\.md$/, "$1index.md"));
+    const relativePath = relative(dir, from).split(sep).join("/");
+    const to = join(out, source.repo, relativePath.replace(/(^|\/)README\.md$/, "$1index.md"));
     await mkdir(dirname(to), { recursive: true });
     if (from.endsWith(".md")) {
-      const editUrl = `https://github.com/hyperjump-io/${source.repo}/edit/${source.ref}/website/${relative(dir, from)}`;
+      const editUrl = `https://github.com/hyperjump-io/${source.repo}/edit/${source.ref}/website/${relativePath}`;
       await writeFile(to, withFrontmatter(await readFile(from, "utf8"), from, editUrl));
     } else {
       await cp(from, to);
