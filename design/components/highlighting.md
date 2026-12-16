@@ -170,7 +170,7 @@ system drew them with a font of its own, and they came out squished.
 An instance rule's example is a `json schema` block and a `json instance`
 block after it, under the same heading. The schema is highlighted but not
 linted. The instance is compiled against it, validated and annotated with
-`jsonSchemaValidate`'s `evaluated` option, and linted with the rule, as
+`jsonSchemaValidate`'s `evaluated` and `formats` options, and linted with the rule, as
 `json-schema`'s `rule-pages.test.js` does. An instance isn't a schema, so
 its properties aren't highlighted.
 

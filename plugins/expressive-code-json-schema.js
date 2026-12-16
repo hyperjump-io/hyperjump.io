@@ -47,7 +47,8 @@
 //
 // An instance rule's example is two blocks: ```json schema```, a schema that
 // isn't linted, and after it ```json instance```, which is linted as an
-// instance of it: validated, annotated, and then linted. An instance isn't a
+// instance of it: validated, annotated with what's evaluated and the formats
+// it isn't in, and then linted. An instance isn't a
 // schema, so its properties aren't highlighted.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -213,7 +214,7 @@ async function lintInstance(codeBlock, page, rule) {
   const compiled = await compile(config, JSON.parse(schema));
   const processor = unified()
     .use(rejsonParse, { url: "https://example.com/instance.json" })
-    .use(jsonSchemaValidate, { compiled, evaluated: true })
+    .use(jsonSchemaValidate, { compiled, evaluated: true, formats: true })
     .use(await lintRules(rule));
   const file = new VFile(codeBlock.code);
   await processor.run(processor.parse(file), file);
