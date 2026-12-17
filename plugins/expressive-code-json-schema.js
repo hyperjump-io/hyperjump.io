@@ -50,8 +50,8 @@
 // instance of it: validated, annotated with what's evaluated and the formats
 // it isn't in, and then linted. An instance isn't a
 // schema, so its properties aren't highlighted.
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { PluginStyleSettings } from "@expressive-code/core";
 import { ClassAnnotation } from "./class-annotation.js";
@@ -409,7 +409,9 @@ function* propertyMarks(property, object) {
 
 // @hyperjump/json-schema v2 isn't published, so it's loaded from the repo the
 // site is built from, with every dialect. unified and browser's JSON and JRef
-// parsers come from the same place, so they're the copies it uses. Until json-schema
+// parsers are found where json-schema finds them, so they're the copies it
+// uses: browser is the site's own dependency, for json-schema's peer
+// dependency, unless a local checkout has its own. Until json-schema
 // has docs, its branch is v1, which isn't loaded, and examples aren't
 // highlighted.
 let loading;
@@ -434,13 +436,29 @@ function library() {
       })),
       allowRetrieval: []
     });
-    const { unified } = await importExport(join(dir, "node_modules/unified"), ".");
-    const { VFile } = await importExport(join(dir, "node_modules/vfile"), ".");
-    const { Hyperjump, rejsonParse, fromJref } = await importExport(join(dir, "node_modules/@hyperjump/browser"), ".");
+    const { unified } = await importExport(packageDir(dir, "unified"), ".");
+    const { VFile } = await importExport(packageDir(dir, "vfile"), ".");
+    const { Hyperjump, rejsonParse, fromJref } = await importExport(packageDir(dir, "@hyperjump/browser"), ".");
     const lintRules = async (rule) => (await importExport(dir, `./lint/rules/${rule}`)).default;
     return { config, Hyperjump, jsonSchemaResolve, compile, jsonSchemaValidate, rejsonParse, fromJref, unified, VFile, lintRules };
   })();
   return loading;
+}
+
+// The folder of the package that code in `dir` imports by `name`, found as
+// Node finds it: in `dir`'s node_modules, then in each parent's. Browser is
+// json-schema's peer dependency, so an install of json-schema without its
+// dev dependencies doesn't have it, and json-schema finds the site's.
+function packageDir(dir, name) {
+  for (let from = dir; ; from = dirname(from)) {
+    const candidate = join(from, "node_modules", name);
+    if (existsSync(join(candidate, "package.json"))) {
+      return candidate;
+    }
+    if (dirname(from) === from) {
+      throw Error(`'${name}' isn't installed where '${dir}' can import it`);
+    }
+  }
 }
 
 // Node's own import. The config is loaded by Vite, which rewrites `import()`

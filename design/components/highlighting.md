@@ -102,8 +102,8 @@ A `jref` block is a [JRef](https://github.com/hyperjump-io/json-reference/blob/m
 document, and each reference in it looks like a `$ref` that replaces its
 schema: `$ref` is a core keyword, the object is underlined like a link,
 and its other properties are gray and italic, since a reference is
-replaced by what it refers to. It's parsed with `browser`'s `fromJref`, from
-`json-schema`'s `node_modules` like its JSON parser, so a reference is
+replaced by what it refers to. It's parsed with `browser`'s `fromJref`,
+from the copy `json-schema` uses, like its JSON parser, so a reference is
 whatever `browser` says it is: an object with a `$ref` string. Shiki
 highlights it as JSON, by an alias in `astro.config.mjs`, and its title is
 "JRef". It has its own language so it reads apart from JSON, where `$ref`
@@ -126,8 +126,11 @@ name's class could move into the library for both.
   the site is built from (see [Content](content.md)), with every dialect.
   Its `install` in `sources.js` checks out the whole repo, not just
   `website/`, and runs `npm ci --omit=dev`, once its branch has docs.
-  unified and `browser`'s JSON parser come from that repo's `node_modules`, so
-  they're the copies it uses. Until `json-schema` has docs
+  unified and `browser`'s JSON parser are found as `json-schema` finds
+  them, from its folder up (`packageDir`), so they're the copies it uses.
+  `browser` is `json-schema`'s peer dependency, so `npm ci --omit=dev`
+  leaves it out, and the site has it as its own dependency. A local
+  checkout has its own copy, which it finds first. Until `json-schema` has docs
   [here](content.md#where-pages-come-from), nothing is loaded,
   and examples aren't highlighted. They're only on `json-schema`'s pages
   then, and on "Reading schemas", which nothing links to yet.
