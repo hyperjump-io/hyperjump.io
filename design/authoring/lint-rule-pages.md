@@ -22,7 +22,7 @@ blockquote, one message to a line:
 The site shows the list as the linter's output. If the rule reports
 different messages than the page lists, the build fails.
 
-A rule for instances, like `unknown-property`, has examples of two blocks:
+A rule for instances, like `unknown-value`, has examples of two blocks:
 a `json schema` block, which isn't linted, and after it a `json instance`
 block, which is linted as an instance of that schema. List the messages
 after the instance:
