@@ -36,7 +36,3 @@ JSON Schema highlighting, doesn't depend on it.
 
 See [JSON Schema highlighting](highlighting.md). It's an Expressive Code
 plugin, so it doesn't depend on the markdown processor.
-
-## Versions
-
-Astro is pinned to 7.4.0. 7.4.2 needs Node 22.23.4 or later.
