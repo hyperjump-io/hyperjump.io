@@ -95,7 +95,7 @@ A `typescript` or `ts` block is highlighted the same way, after Node's
 `stripTypeScriptTypes` from `node:module` turns it into JavaScript. It
 replaces each type with spaces, so every range is the same in the
 TypeScript as in the JavaScript, and nothing has to be mapped back. It's
-experimental in Node 22, so a build prints one `ExperimentalWarning`.
+experimental in Node 24, so a build prints one `ExperimentalWarning`.
 Rejected: an acorn plugin for TypeScript, a dependency for what Node does.
 
 A `jref` block is a [JRef](https://github.com/hyperjump-io/json-reference/blob/main/spec.md)

@@ -4,7 +4,7 @@
   "description": "The documentation site for Hyperjump's JSON Schema tools",
   "type": "module",
   "engines": {
-    "node": ">=22.22.0"
+    "node": ">=24"
   },
   "scripts": {
     "fetch": "node scripts/fetch-content.js",
