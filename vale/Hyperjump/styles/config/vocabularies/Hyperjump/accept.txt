@@ -4,6 +4,7 @@ ASTs?
 Ayu
 blockquote's
 blurple
+Bowtie
 Catppuccin
 enumerability
 Everforest
