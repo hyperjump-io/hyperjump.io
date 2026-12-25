@@ -58,6 +58,24 @@ Put this section after the section for the docs. When a file matches more
 than one section, Vale uses each setting from the last section that has
 it.
 
+## Missing verbs
+
+Don't make the reader look back for a missing verb. A clause can end on a
+bare "is", "does", "has", or "can" only when the words it leaves out are in
+the clause just before it, in the same form. If another verb comes in
+between, or there's more than one way to fill the gap, write the verb out.
+When in doubt, write it out.
+
+- Not: "A schema is retrieved if `allowRetrieval` allows it, and by default
+  nothing on the network is." The missing word is "retrieved", but "allows"
+  is closer, and "nothing is" can also mean that nothing exists.
+- Instead: "A schema is retrieved if `allowRetrieval` allows it, and by
+  default nothing on the network is allowed."
+- Fine: "The `then` at the root isn't reported, but the one in `foo` is."
+
+Vale can't check this, because it can't tell whether the missing verb is
+obvious.
+
 ## Code font
 
 The Google guide says to
