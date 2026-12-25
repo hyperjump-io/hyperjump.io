@@ -54,7 +54,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { PluginStyleSettings } from "@expressive-code/core";
-import { ClassAnnotation } from "./class-annotation.js";
+import { annotate } from "./class-annotation.js";
 import { javascriptSchemas } from "./javascript-schemas.js";
 import { sources, repoDir, hasDocs } from "../sources.js";
 
@@ -306,19 +306,6 @@ function pageBlocks(page) {
     pageBlockLists.set(page, blocks);
   }
   return pageBlockLists.get(page);
-}
-
-// A node can span lines, so each line it's on gets its own annotation,
-// without the line's indentation.
-function annotate(codeBlock, { start, end }, className, renderPhase = "earlier", properties = {}) {
-  for (let line = start.line; line <= end.line; line++) {
-    const code = codeBlock.getLine(line - 1);
-    const indentation = code.text.length - code.text.trimStart().length;
-    code.addAnnotation(new ClassAnnotation(className, renderPhase, properties, {
-      columnStart: line === start.line ? start.column - 1 : indentation,
-      columnEnd: line === end.line ? end.column - 1 : code.text.length
-    }));
-  }
 }
 
 // The schema AST of a code block, and the messages of a lint rule, if one is

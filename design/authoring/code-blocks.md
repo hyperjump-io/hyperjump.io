@@ -27,6 +27,27 @@ Put a JRef document in a `jref` block. The site highlights it as JSON, and
 each reference looks like a `$ref` that replaces its schema, underlined as
 a link. GitHub shows the block without colors.
 
+## Type errors
+
+To underline a type error in red, like an editor does, put its position
+and message in the fence as `error`. The message is the underline's tooltip.
+GitHub doesn't show it, so put it in a `text` block after the example too:
+
+````md
+```typescript error="1:32-1:41 Type 'string' is not assignable to type 'number'."
+const name = { type: "string", minLength: "1" } satisfies Draft202012Schema;
+```
+
+```text
+Type 'string' is not assignable to type 'number'.
+```
+````
+
+The position is `line:column-line:column`, like the linter prints. Lines and
+columns start at 1, and the end is the column after the last character.
+Underline the keyword that causes the error. When you edit the example,
+update the position.
+
 ## Wrapping
 
 Code blocks don't wrap. A line that's too long scrolls. Don't add `wrap`

@@ -125,8 +125,10 @@
 }
 
 /* On a lint rule's page, what each message is about is underlined like a
-   problem in an editor, by the rule's severity. The message is its title. */
-.expressive-code :is(.json-schema-lint-warn, .json-schema-lint-error) {
+   problem in an editor, by the rule's severity. The message is its title.
+   A type error in a code block looks the same
+   (plugins/expressive-code-type-errors.js). */
+.expressive-code :is(.json-schema-lint-warn, .json-schema-lint-error, .type-error) {
   text-decoration: underline wavy;
   text-decoration-skip-ink: none;
   text-underline-offset: 0.3em;
@@ -135,7 +137,7 @@
 .expressive-code .json-schema-lint-warn {
   text-decoration-color: var(--severity-warning);
 }
-.expressive-code .json-schema-lint-error {
+.expressive-code :is(.json-schema-lint-error, .type-error) {
   text-decoration-color: var(--severity-error);
 }
 

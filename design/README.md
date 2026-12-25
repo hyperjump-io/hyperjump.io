@@ -18,7 +18,8 @@ How to write docs for the site, in every repo.
   sidebar
 - [Links](authoring/links.md): links between pages and repos, and moving
   a page
-- [Code blocks](authoring/code-blocks.md): schemas, JRef, and long lines
+- [Code blocks](authoring/code-blocks.md): schemas, JRef, type errors,
+  and long lines
 - [Code examples](authoring/examples.md): TypeScript, realistic code, and
   results
 - [Options and methods](authoring/options-and-methods.md): tables and
@@ -45,6 +46,7 @@ How to write docs for the site, in every repo.
   components they're built from
 - [JSON Schema highlighting](components/highlighting.md): keywords and
   property names in schema examples
+- [Type errors](components/type-errors.md): underlined in TypeScript examples
 - [Code block labels](components/code-labels.md): what each block is,
   like "JSON Schema · 2020-12"
 - [Reporter output](components/reporter-output.md): the CLI's output,

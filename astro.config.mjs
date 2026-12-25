@@ -9,6 +9,7 @@ import versionMarkers from "./plugins/version-markers.js";
 import lintMessages from "./plugins/lint-messages.js";
 import pluginJsonSchema from "./plugins/expressive-code-json-schema.js";
 import pluginReporter from "./plugins/expressive-code-reporter.js";
+import pluginTypeErrors from "./plugins/expressive-code-type-errors.js";
 import pluginLabels from "./plugins/expressive-code-labels.js";
 import { topics, topicPages } from "./sidebar.js";
 import { redirects } from "./redirects.js";
@@ -25,7 +26,7 @@ export default defineConfig({
       components: { SiteTitle: "./src/components/SiteTitle.astro" },
       routeMiddleware: "./src/route-data.js",
       expressiveCode: {
-        plugins: [pluginLabels(), pluginJsonSchema(), pluginReporter()],
+        plugins: [pluginLabels(), pluginJsonSchema(), pluginTypeErrors(), pluginReporter()],
         // Stock themes, so any could be swapped in without restyling
         themes: ["kanagawa-dragon", "ayu-light"],
         // JRef is JSON, highlighted as JSON before its references are marked
