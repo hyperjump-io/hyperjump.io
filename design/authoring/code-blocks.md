@@ -48,6 +48,23 @@ columns start at 1, and the end is the column after the last character.
 Underline the keyword that causes the error. When you edit the example,
 update the position.
 
+## Highlighted lines
+
+To point out the line that matters in a long example, put its number in
+braces in the fence. Lines start at 1, and `{2,5-7}` highlights several:
+
+````md
+```json {3}
+{
+  "type": "object",
+  "required": ["name"]
+}
+```
+````
+
+GitHub doesn't show the highlight, so say what to look for in the text too.
+When you edit the example, update the number.
+
 ## Wrapping
 
 Code blocks don't wrap. A line that's too long scrolls. Don't add `wrap`

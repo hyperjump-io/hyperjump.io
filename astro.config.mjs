@@ -45,6 +45,11 @@ export default defineConfig({
             editorActiveTabIndicatorTopColor: "transparent",
             editorActiveTabIndicatorBottomColor: "transparent",
             editorTabBarBorderBottomColor: ({ resolveSetting }) => resolveSetting("borderColor")
+          },
+          // A highlighted line has the theme's colors for search matches
+          textMarkers: {
+            markBackground: ({ theme }) => theme.colors["editor.findMatchHighlightBackground"],
+            markBorderColor: ({ theme }) => theme.colors["editor.findMatchBackground"]
           }
         },
         defaultProps: {

@@ -57,6 +57,11 @@ Starlight changes, for little gain on a docs site.
     in the theme's own green, a gray background and medium blue strings in
     the light theme. Each looked better, but was a color chosen for one
     theme, which another theme would need chosen again.
+- **Highlighted lines.** A highlighted line in a code block has the code
+  theme's colors for search matches: `editor.findMatchHighlightBackground`
+  behind it and `editor.findMatchBackground` for the bar at its left. That's
+  pale yellow in Ayu Light and muted blue in Kanagawa Dragon. Rejected:
+  Expressive Code's blue, which isn't from the code theme.
 - **Code block width.** A code block fits about 80 characters on a
   desktop and 77 at 1024 pixels wide, measured in a browser, so code in the
   docs is kept to 76. A phone scrolls anyway. No code block wraps,
