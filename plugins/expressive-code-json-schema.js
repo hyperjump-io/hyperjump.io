@@ -407,20 +407,13 @@ function library() {
     const source = sources.find(({ repo }) => repo === "json-schema");
     if (!hasDocs(source)) return undefined;
     const dir = repoDir(source);
-    const { jsonSchemaConfig, jsonSchemaResolve, compile, jsonSchemaValidate } = await importExport(dir, ".");
-    const dialects = {
-      "./v1": "v1Dialect",
-      "./draft-04": "draft04Dialect",
-      "./draft-06": "draft06Dialect",
-      "./draft-07": "draft07Dialect",
-      "./draft-2019-09": "draft201909Dialect",
-      "./draft-2020-12": "draft202012Dialect"
-    };
+    const {
+      jsonSchemaConfig, jsonSchemaResolve, compile, jsonSchemaValidate,
+      v1Dialect, draft04Dialect, draft06Dialect, draft07Dialect, draft201909Dialect, draft202012Dialect
+    } = await importExport(dir, ".");
     // Nothing is retrieved: a block's schema is all there is
     const config = jsonSchemaConfig({
-      dialects: await Promise.all(Object.entries(dialects).map(async ([subpath, name]) => {
-        return (await importExport(dir, subpath))[name];
-      })),
+      dialects: [v1Dialect, draft04Dialect, draft06Dialect, draft07Dialect, draft201909Dialect, draft202012Dialect],
       allowRetrieval: []
     });
     const { unified } = await importExport(packageDir(dir, "unified"), ".");
@@ -473,6 +466,9 @@ async function importExport(dir, subpath) {
   }
   if (typeof target === "object") {
     target = target.import ?? target.default;
+  }
+  if (target === undefined) {
+    throw Error(`'${subpath}' isn't exported by '${dir}'`);
   }
   return nativeImport(pathToFileURL(join(dir, target)).href);
 }
