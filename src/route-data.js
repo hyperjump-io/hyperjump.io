@@ -2,7 +2,7 @@ import { defineRouteMiddleware } from "@astrojs/starlight/route-data";
 import logo from "./assets/logo.svg?raw";
 
 export const onRequest = defineRouteMiddleware(({ locals }) => {
-  const { id, entry, pagination } = locals.starlightRoute;
+  const { id, entry, pagination, sidebar } = locals.starlightRoute;
 
   // Puts the logo in the landing page's hero inline, so CSS can color it.
   // Frontmatter can't import it, so it's added here. Only the landing page,
@@ -23,4 +23,19 @@ export const onRequest = defineRouteMiddleware(({ locals }) => {
       pagination[direction] = undefined;
     }
   }
+
+  // A page the sidebar doesn't list, like a lint rule's, has the closest
+  // page above it as the current one, like the list of rules. Without a
+  // current page, nothing is highlighted, and the group it's in is closed.
+  const links = linksOf(sidebar);
+  if (!links.some((link) => link.isCurrent)) {
+    const above = links.filter(({ href }) => href !== "/" && href.endsWith("/") && `/${id}/`.startsWith(href));
+    if (above.length > 0) {
+      above.reduce((a, b) => b.href.length > a.href.length ? b : a).isCurrent = true;
+    }
+  }
 });
+
+function linksOf(entries) {
+  return entries.flatMap((entry) => entry.type === "group" ? linksOf(entry.entries) : [entry]);
+}

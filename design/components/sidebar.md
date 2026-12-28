@@ -68,6 +68,13 @@ Rejected:
 - The first list on the page when there's no "Contents" heading. A
   one-page component's API is a list, and was taken for its pages.
 
+## Pages that aren't listed
+
+A page the sidebar doesn't list, like a lint rule's, has the closest page
+above it as the current one (`src/route-data.js`), so on a rule's page,
+"Rules" is highlighted and its group is open. Starlight only highlights,
+and opens the group of, a page that's listed.
+
 ## Previous and next links
 
 The previous and next links at the bottom of a page stay in its package
